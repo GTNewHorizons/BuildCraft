@@ -69,6 +69,7 @@ import buildcraft.energy.worldgen.BiomeInitializer;
 import buildcraft.energy.worldgen.OilPopulate;
 import cpw.mods.fml.client.event.ConfigChangedEvent;
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLInterModComms;
@@ -86,7 +87,7 @@ import cpw.mods.fml.relauncher.SideOnly;
         version = Version.VERSION,
         useMetadata = false,
         modid = "BuildCraft|Energy",
-        dependencies = DefaultProps.DEPENDENCY_CORE)
+        dependencies = DefaultProps.DEPENDENCY_CORE + ";after:materiallib")
 public class BuildCraftEnergy extends BuildCraftMod {
 
     @Mod.Instance("BuildCraft|Energy")
@@ -127,6 +128,8 @@ public class BuildCraftEnergy extends BuildCraftMod {
 
     private static Fluid buildcraftFluidOil;
     private static Fluid buildcraftFluidFuel;
+    private static final int OIL_DENSITY = 800;
+    private static final int OIL_VISCOSITY = 10000;
     private static Fluid buildcraftFluidRedPlasma;
 
     @Mod.EventHandler
@@ -238,15 +241,20 @@ public class BuildCraftEnergy extends BuildCraftMod {
         }
 
         // Oil and fuel
-        if (!FluidRegistry.isFluidRegistered("oil")) {
-            buildcraftFluidOil = new Fluid("oil").setDensity(800).setViscosity(10000);
+        boolean gregTechFluids = Loader.isModLoaded("gregtech_nh") && Loader.isModLoaded("materiallib");
+        if (gregTechFluids) {
+            requireGregTechFluid("oil");
+        } else if (!FluidRegistry.isFluidRegistered("oil")) {
+            buildcraftFluidOil = new Fluid("oil").setDensity(OIL_DENSITY).setViscosity(OIL_VISCOSITY);
             FluidRegistry.registerFluid(buildcraftFluidOil);
         } else {
             BCLog.logger.warn("Not using BuildCraft oil - issues might occur!");
         }
         fluidOil = FluidRegistry.getFluid("oil");
 
-        if (!FluidRegistry.isFluidRegistered("fuel")) {
+        if (gregTechFluids) {
+            requireGregTechFluid("fuel");
+        } else if (!FluidRegistry.isFluidRegistered("fuel")) {
             buildcraftFluidFuel = new Fluid("fuel");
             FluidRegistry.registerFluid(buildcraftFluidFuel);
         } else {
@@ -263,7 +271,9 @@ public class BuildCraftEnergy extends BuildCraftMod {
         fluidRedPlasma = FluidRegistry.getFluid("redplasma");
 
         if (fluidOil.getBlock() == null) {
-            blockOil = new BlockBuildCraftFluid(fluidOil, Material.water, MapColor.blackColor).setFlammability(0);
+            // The block keeps BuildCraft's oil density and flow speed when another mod registered the oil fluid.
+            blockOil = new BlockBuildCraftFluid(fluidOil, Material.water, MapColor.blackColor).setFlammability(0)
+                    .setDensity(OIL_DENSITY).setTickRate(OIL_VISCOSITY / 200);
             blockOil.setBlockName("blockOil").setLightOpacity(8);
             BCRegistry.INSTANCE.registerBlock(blockOil, true);
             fluidOil.setBlock(blockOil);
@@ -534,6 +544,13 @@ public class BuildCraftEnergy extends BuildCraftMod {
                 "gearIron",
                 'p',
                 Blocks.piston);
+    }
+
+    private static void requireGregTechFluid(String fluidName) {
+        if (!FluidRegistry.isFluidRegistered(fluidName)) {
+            throw new IllegalStateException(
+                    "Expected GregTech to register fluid '" + fluidName + "' before BuildCraft");
+        }
     }
 
     private int findUnusedBiomeID(String biomeName) {
