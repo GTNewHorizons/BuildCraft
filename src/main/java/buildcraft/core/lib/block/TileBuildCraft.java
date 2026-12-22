@@ -50,6 +50,14 @@ public abstract class TileBuildCraft extends TileEntity implements IEnergyHandle
         return owner;
     }
 
+    /**
+     * @return Whether this tile still exists and is close enough to the player to use its GUI.
+     */
+    protected boolean isReachableBy(EntityPlayer player) {
+        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
+                && player.getDistanceSq(xCoord + 0.5D, yCoord + 0.5D, zCoord + 0.5D) <= 64.0D;
+    }
+
     public void addGuiWatcher(EntityPlayer player) {
         if (!guiWatchers.contains(player)) {
             guiWatchers.add(player);

@@ -163,7 +163,7 @@ public class TileArchitect extends TileBuildCraft implements IInventory, IBoxPro
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer entityplayer) {
-        return mode != Mode.NONE && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this;
+        return mode != Mode.NONE && isReachableBy(entityplayer);
     }
 
     @Override

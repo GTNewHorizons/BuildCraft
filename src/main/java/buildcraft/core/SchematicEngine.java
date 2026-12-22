@@ -33,9 +33,15 @@ public class SchematicEngine extends SchematicTile {
         TileEngineBase engine = (TileEngineBase) context.world().getTileEntity(x, y, z);
 
         tileNBT.setInteger("orientation", engine.orientation.ordinal());
+    }
+
+    @Override
+    public void onNBTLoaded() {
         tileNBT.removeTag("progress");
         tileNBT.removeTag("energy");
         tileNBT.removeTag("heat");
+        tileNBT.removeTag("burnTime");
+        tileNBT.removeTag("totalBurnTime");
         tileNBT.removeTag("tankFuel");
         tileNBT.removeTag("tankCoolant");
     }

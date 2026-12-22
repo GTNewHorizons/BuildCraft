@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -44,10 +45,11 @@ public class SchematicAutoWorkbench extends SchematicTile {
     }
 
     @Override
-    public void initializeFromObjectAt(IBuilderContext context, int x, int y, int z) {
-        super.initializeFromObjectAt(context, x, y, z);
-
+    public void onNBTLoaded() {
+        // Only the crafting matrix is part of the requirements. The input has to exist, or the matrix is loaded as
+        // input
         tileNBT.removeTag("Items");
+        tileNBT.setTag("input", new NBTTagList());
     }
 
     @Override

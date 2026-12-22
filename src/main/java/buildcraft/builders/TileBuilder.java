@@ -477,7 +477,7 @@ public class TileBuilder extends TileAbstractBuilder
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer entityplayer) {
-        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this;
+        return isReachableBy(entityplayer);
     }
 
     @Override

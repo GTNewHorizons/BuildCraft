@@ -151,7 +151,7 @@ public class SchematicBlock extends SchematicBlockBase {
             for (int i = 0; i < rq.tagCount(); ++i) {
                 try {
                     NBTTagCompound sub = rq.getCompoundTagAt(i);
-                    if (sub.getInteger("id") >= 0) {
+                    if (sub.getInteger("id") >= 0 && sub.getByte("Count") > 0) {
                         registry.stackToWorld(sub);
                         rqs.add(ItemStack.loadItemStackFromNBT(sub));
                     } else {

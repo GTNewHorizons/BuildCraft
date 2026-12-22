@@ -48,7 +48,9 @@ public class SchematicEntity extends Schematic {
 
     public void writeToWorld(IBuilderContext context) {
         Entity e = EntityList.createEntityFromNBT(entityNBT, context.world());
-        context.world().spawnEntityInWorld(e);
+        if (entity.isInstance(e)) {
+            context.world().spawnEntityInWorld(e);
+        }
     }
 
     public void readFromWorld(IBuilderContext context, Entity entity) {
@@ -142,7 +144,7 @@ public class SchematicEntity extends Schematic {
             try {
                 NBTTagCompound sub = rq.getCompoundTagAt(i);
 
-                if (sub.getInteger("id") >= 0) {
+                if (sub.getInteger("id") >= 0 && sub.getByte("Count") > 0) {
                     // Maps the id in the blueprint to the id in the world
                     sub.setInteger("id", Item.itemRegistry.getIDForObject(registry.getItemForId(sub.getInteger("id"))));
 

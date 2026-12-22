@@ -6,6 +6,8 @@
  */
 package buildcraft.builders.schematics;
 
+import java.util.LinkedList;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityMinecart;
 import net.minecraft.item.Item;
@@ -51,6 +53,18 @@ public class SchematicMinecart extends SchematicEntity {
         pos.x += 0.5;
         pos.z += 0.5;
         entityNBT.setTag("Pos", this.newDoubleNBTList(pos.x, pos.y, pos.z));
+    }
+
+    @Override
+    public void getRequirementsForPlacement(IBuilderContext context, LinkedList<ItemStack> requirements) {
+        requirements.add(new ItemStack(baseItem));
+    }
+
+    @Override
+    public void writeToWorld(IBuilderContext context) {
+        // The contents are not part of the requirements
+        entityNBT.removeTag("Items");
+        super.writeToWorld(context);
     }
 
     @Override

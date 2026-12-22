@@ -68,7 +68,7 @@ public abstract class TileEngineWithInventory extends TileEngineBase implements 
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer entityplayer) {
-        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this;
+        return isReachableBy(entityplayer);
     }
 
     @Override

@@ -129,7 +129,7 @@ public abstract class TileLaserTableBase extends TileBuildCraft implements ILase
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this && !isInvalid();
+        return isReachableBy(player) && !isInvalid();
     }
 
     @Override

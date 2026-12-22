@@ -6,7 +6,7 @@
  */
 package buildcraft.core.builders;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -27,6 +27,7 @@ import buildcraft.api.blueprints.SchematicBlock;
 import buildcraft.api.blueprints.SchematicBlockBase;
 import buildcraft.api.blueprints.SchematicFactory;
 import buildcraft.api.blueprints.SchematicMask;
+import buildcraft.api.blueprints.SchematicTile;
 import buildcraft.api.core.BCLog;
 import buildcraft.api.core.Position;
 import buildcraft.core.blueprints.IndexRequirementMap;
@@ -113,15 +114,31 @@ public class BuildingSlotBlock extends BuildingSlot {
                     SchematicBlock sb = (SchematicBlock) getSchematic();
                     // Copy the old array of stored requirements.
                     ItemStack[] oldRequirementsArray = sb.storedRequirements;
-                    List<ItemStack> oldRequirements = Arrays.asList(oldRequirementsArray);
+                    List<ItemStack> oldRequirements = new ArrayList<>();
+                    for (ItemStack ss : oldRequirementsArray) {
+                        oldRequirements.add(ss.copy());
+                    }
+                    // Requirements of tiles include their contents, so each listed item can only cover the same amount.
+                    // Drops of plain blocks can be random, so only the kind of item is compared for those.
+                    boolean compareAmounts = sb instanceof SchematicTile;
                     sb.storedRequirements = new ItemStack[0];
                     sb.storeRequirements(context, x, y, z);
                     for (ItemStack s : sb.storedRequirements) {
                         boolean contains = false;
+                        int missing = s.stackSize;
                         for (ItemStack ss : oldRequirements) {
                             if (getSchematic().isItemMatchingRequirement(s, ss)) {
-                                contains = true;
-                                break;
+                                if (compareAmounts) {
+                                    int used = Math.min(missing, ss.stackSize);
+                                    missing -= used;
+                                    ss.stackSize -= used;
+                                    contains = missing <= 0;
+                                } else {
+                                    contains = true;
+                                }
+                                if (contains) {
+                                    break;
+                                }
                             }
                         }
                         if (!contains) {

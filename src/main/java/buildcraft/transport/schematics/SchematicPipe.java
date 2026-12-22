@@ -152,22 +152,26 @@ public class SchematicPipe extends SchematicTile {
 
         if (BlockGenericPipe.isValid(pipe)) {
             tile.writeToNBT(tileNBT);
+            onNBTLoaded();
+        }
+    }
 
-            // remove all pipe contents
+    @Override
+    public void onNBTLoaded() {
+        // remove all pipe contents
 
-            tileNBT.removeTag("travelingEntities");
+        tileNBT.removeTag("travelingEntities");
 
-            for (ForgeDirection direction : ForgeDirection.values()) {
-                tileNBT.removeTag("tank[" + direction.ordinal() + "]");
-                tileNBT.removeTag("transferState[" + direction.ordinal() + "]");
-            }
+        for (ForgeDirection direction : ForgeDirection.values()) {
+            tileNBT.removeTag("tank[" + direction.ordinal() + "]");
+            tileNBT.removeTag("transferState[" + direction.ordinal() + "]");
+        }
 
-            for (int i = 0; i < 6; ++i) {
-                tileNBT.removeTag("powerQuery[" + i + "]");
-                tileNBT.removeTag("nextPowerQuery[" + i + "]");
-                tileNBT.removeTag("internalPower[" + i + "]");
-                tileNBT.removeTag("internalNextPower[" + i + "]");
-            }
+        for (int i = 0; i < 6; ++i) {
+            tileNBT.removeTag("powerQuery[" + i + "]");
+            tileNBT.removeTag("nextPowerQuery[" + i + "]");
+            tileNBT.removeTag("internalPower[" + i + "]");
+            tileNBT.removeTag("internalNextPower[" + i + "]");
         }
     }
 

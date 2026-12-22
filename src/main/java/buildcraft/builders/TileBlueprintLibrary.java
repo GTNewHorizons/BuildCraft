@@ -18,6 +18,7 @@ import net.minecraft.nbt.NBTTagCompound;
 
 import buildcraft.BuildCraftBuilders;
 import buildcraft.BuildCraftCore;
+import buildcraft.api.core.BCLog;
 import buildcraft.api.library.LibraryAPI;
 import buildcraft.api.library.LibraryTypeHandler;
 import buildcraft.api.library.LibraryTypeHandlerByteArray;
@@ -41,6 +42,8 @@ public class TileBlueprintLibrary extends TileBuildCraft implements IInventory, 
 
     private static final int PROGRESS_TIME = 100;
     private static final int CHUNK_SIZE = 16384;
+    private static final int MAX_CHUNKS = 256;
+    private static final long MAX_NBT_SIZE = 128L * 1024 * 1024;
 
     public SimpleInventory inv = new SimpleInventory(4, "Electronic Library", 1);
 
@@ -170,7 +173,7 @@ public class TileBlueprintLibrary extends TileBuildCraft implements IInventory, 
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer entityplayer) {
-        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this;
+        return isReachableBy(entityplayer);
     }
 
     @Override
@@ -334,7 +337,12 @@ public class TileBlueprintLibrary extends TileBuildCraft implements IInventory, 
                 }
             }
         } else if (side.isServer()) {
-            if ("uploadNothingToServer".equals(command)) {
+            if ("selectBlueprint".equals(command)) {
+                selected = stream.readInt();
+            } else if (sender != downloadingPlayer) {
+                // Only the player who put the item in was asked for a blueprint
+                return;
+            } else if ("uploadNothingToServer".equals(command)) {
                 setInventorySlotContents(3, getStackInSlot(2));
                 setInventorySlotContents(2, null);
 
@@ -342,25 +350,30 @@ public class TileBlueprintLibrary extends TileBuildCraft implements IInventory, 
             } else if ("uploadServerBegin".equals(command)) {
                 blueprintDownloadId = new LibraryId();
                 blueprintDownloadId.readData(stream);
-                blueprintDownload = new byte[CHUNK_SIZE * stream.readUnsignedShort()];
+                int chunks = stream.readUnsignedShort();
+                blueprintDownload = chunks <= MAX_CHUNKS ? new byte[CHUNK_SIZE * chunks] : null;
             } else if ("uploadServerChunk".equals(command)) {
                 int start = stream.readUnsignedShort() * CHUNK_SIZE;
                 int length = stream.readUnsignedShort();
-                if (blueprintDownload != null) {
+                if (blueprintDownload != null && start + length <= blueprintDownload.length) {
                     stream.readBytes(blueprintDownload, start, length);
                 } else {
                     stream.skipBytes(length);
                 }
             } else if ("uploadServerEnd".equals(command)) {
                 try {
-                    LibraryTypeHandler handler = LibraryAPI.getHandlerFor(blueprintDownloadId.extension);
+                    LibraryTypeHandler handler = blueprintDownload != null
+                            ? LibraryAPI.getHandlerFor(blueprintDownloadId.extension)
+                            : null;
 
-                    if (handler != null) {
+                    if (handler != null && getStackInSlot(2) != null
+                            && getStackInSlot(3) == null
+                            && handler.isHandler(getStackInSlot(2), LibraryTypeHandler.HandlerType.LOAD)) {
                         ItemStack output = null;
 
                         if (handler instanceof LibraryTypeHandlerNBT) {
                             NBTTagCompound nbt = CompressedStreamTools
-                                    .func_152457_a(blueprintDownload, NBTSizeTracker.field_152451_a);
+                                    .func_152457_a(blueprintDownload, new NBTSizeTracker(MAX_NBT_SIZE));
                             output = ((LibraryTypeHandlerNBT) handler).load(getStackInSlot(2), nbt);
                         } else if (handler instanceof LibraryTypeHandlerByteArray) {
                             output = ((LibraryTypeHandlerByteArray) handler).load(getStackInSlot(2), blueprintDownload);
@@ -371,15 +384,13 @@ public class TileBlueprintLibrary extends TileBuildCraft implements IInventory, 
                             setInventorySlotContents(2, null);
                         }
                     }
-                } catch (IOException e) {
-                    e.printStackTrace();
+                } catch (IOException | RuntimeException e) {
+                    BCLog.logger.warn("Could not load the blueprint sent by " + sender, e);
                 }
 
                 blueprintDownloadId = null;
                 blueprintDownload = null;
                 downloadingPlayer = null;
-            } else if ("selectBlueprint".equals(command)) {
-                selected = stream.readInt();
             }
         }
     }

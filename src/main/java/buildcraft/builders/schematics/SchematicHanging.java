@@ -6,6 +6,8 @@
  */
 package buildcraft.builders.schematics;
 
+import java.util.LinkedList;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityHanging;
 import net.minecraft.init.Items;
@@ -14,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
 import buildcraft.api.blueprints.IBuilderContext;
+import buildcraft.api.blueprints.MappingRegistry;
 import buildcraft.api.blueprints.SchematicEntity;
 import buildcraft.api.blueprints.Translation;
 import buildcraft.api.core.Position;
@@ -73,25 +76,35 @@ public class SchematicHanging extends SchematicEntity {
     }
 
     @Override
+    public void getRequirementsForPlacement(IBuilderContext context, LinkedList<ItemStack> requirements) {
+        requirements.add(new ItemStack(baseItem));
+
+        ItemStack stack = getFramedItem();
+        if (stack != null) {
+            requirements.add(stack);
+        }
+    }
+
+    @Override
     public void readFromWorld(IBuilderContext context, Entity entity) {
         super.readFromWorld(context, entity);
 
-        if (baseItem == Items.item_frame) {
-            NBTTagCompound tag = entityNBT.getCompoundTag("Item");
-            ItemStack stack = ItemStack.loadItemStackFromNBT(tag);
+        ItemStack stack = getFramedItem();
+        storedRequirements = stack != null ? new ItemStack[] { new ItemStack(baseItem), stack }
+                : new ItemStack[] { new ItemStack(baseItem) };
+    }
 
-            if (stack != null) {
-                storedRequirements = new ItemStack[2];
-                storedRequirements[0] = new ItemStack(baseItem);
-                storedRequirements[1] = stack;
-            } else {
-                storedRequirements = new ItemStack[1];
-                storedRequirements[0] = new ItemStack(baseItem);
-            }
-        } else {
-            storedRequirements = new ItemStack[1];
-            storedRequirements[0] = new ItemStack(baseItem);
+    @Override
+    public void readSchematicFromNBT(NBTTagCompound nbt, MappingRegistry registry) {
+        super.readSchematicFromNBT(nbt, registry);
+
+        if (entityNBT.hasKey("Item") && entityNBT.getCompoundTag("Item").getByte("Count") < 1) {
+            entityNBT.removeTag("Item");
         }
+    }
+
+    private ItemStack getFramedItem() {
+        return baseItem == Items.item_frame ? ItemStack.loadItemStackFromNBT(entityNBT.getCompoundTag("Item")) : null;
     }
 
     @Override
