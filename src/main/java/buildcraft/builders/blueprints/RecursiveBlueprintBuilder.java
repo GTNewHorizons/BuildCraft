@@ -88,7 +88,7 @@ public class RecursiveBlueprintBuilder {
         int ny = box.yMin + nbt.getInteger("y");
         int nz = box.zMin + nbt.getInteger("z");
 
-        ForgeDirection nbtDir = ForgeDirection.values()[nbt.getByte("dir")];
+        ForgeDirection nbtDir = ForgeDirection.getOrientation(nbt.getByte("dir"));
 
         current = new RecursiveBlueprintBuilder(bpt, world, nx, ny, nz, nbtDir);
         nextSubBlueprint++;
