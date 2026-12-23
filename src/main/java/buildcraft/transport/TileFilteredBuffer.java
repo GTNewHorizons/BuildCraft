@@ -66,7 +66,7 @@ public class TileFilteredBuffer extends TileBuildCraft implements IInventory {
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer entityPlayer) {
-        return worldObj.getTileEntity(xCoord, yCoord, zCoord) == this;
+        return isReachableBy(entityPlayer);
     }
 
     @Override

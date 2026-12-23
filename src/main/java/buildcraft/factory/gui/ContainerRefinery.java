@@ -41,7 +41,7 @@ public class ContainerRefinery extends BuildCraftContainer {
 
     @Override
     public boolean canInteractWith(EntityPlayer entityplayer) {
-        return entityplayer.worldObj.getTileEntity(refinery.xCoord, refinery.yCoord, refinery.zCoord) == refinery;
+        return refinery.isReachableBy(entityplayer);
     }
 
     /* SETTING AND GETTING FILTERS */

@@ -6,130 +6,67 @@
  */
 package buildcraft.transport.schematics;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraftforge.common.util.ForgeDirection;
 
-import buildcraft.api.blueprints.BuildingPermission;
 import buildcraft.api.blueprints.IBuilderContext;
 import buildcraft.api.blueprints.MappingNotFoundException;
 import buildcraft.api.blueprints.MappingRegistry;
 import buildcraft.api.blueprints.SchematicTile;
-import buildcraft.api.statements.IStatement;
-import buildcraft.api.statements.IStatementParameter;
-import buildcraft.api.statements.StatementManager;
 import buildcraft.transport.BlockGenericPipe;
-import buildcraft.transport.Gate;
+import buildcraft.transport.ItemPipe;
 import buildcraft.transport.Pipe;
-import buildcraft.transport.TileGenericPipe.SideProperties;
 
 public class SchematicPipe extends SchematicTile {
 
-    private final BuildingPermission permission = BuildingPermission.ALL;
+    private Item getPipeItem() {
+        return Item.getItemById(tileNBT.getInteger("pipeId"));
+    }
+
+    @Override
+    protected void copySettings(NBTTagCompound source, NBTTagCompound target) {
+        if (source.hasKey("pipeId")) {
+            target.setInteger("pipeId", source.getInteger("pipeId"));
+        }
+    }
+
+    @Override
+    public boolean doNotBuild() {
+        return !(getPipeItem() instanceof ItemPipe);
+    }
+
+    @Override
+    public void getRequirementsForPlacement(IBuilderContext context, LinkedList<ItemStack> requirements) {
+        requirements.add(new ItemStack(getPipeItem()));
+    }
+
+    @Override
+    public void storeRequirements(IBuilderContext context, int x, int y, int z) {
+        // cancel requirements reading
+    }
+
+    @Override
+    protected void readRequirementsFromNBT(NBTTagCompound nbt, MappingRegistry registry) {
+        // The requirements only depend on the type
+    }
 
     @Override
     public boolean isAlreadyBuilt(IBuilderContext context, int x, int y, int z) {
         Pipe<?> pipe = BlockGenericPipe.getPipe(context.world(), x, y, z);
 
-        if (BlockGenericPipe.isValid(pipe)) {
-            return pipe.item == Item.getItemById(tileNBT.getInteger("pipeId"));
-        } else {
-            return false;
-        }
+        return BlockGenericPipe.isValid(pipe) && pipe.item == getPipeItem();
     }
 
     @Override
     public void rotateLeft(IBuilderContext context) {
-        SideProperties props = new SideProperties();
-
-        props.readFromNBT(tileNBT);
-        props.rotateLeft();
-        props.writeToNBT(tileNBT);
-
-        Item pipeItem = Item.getItemById(tileNBT.getInteger("pipeId"));
+        Item pipeItem = getPipeItem();
 
         if (BptPipeExtension.contains(pipeItem)) {
             BptPipeExtension.get(pipeItem).rotateLeft(this, context);
-        }
-
-        if (tileNBT.hasKey("Gate")) {
-            // This code is handling specifically BuildCraft 6.0 gates. Sided
-            // gates starting BuildCraft 6.1 work differently.
-
-            NBTTagCompound gateNBT = tileNBT.getCompoundTag("Gate");
-            rotateGateLeft(gateNBT);
-        } else {
-            // Post 6.1 treatment
-
-            NBTTagCompound[] gatesNBT = new NBTTagCompound[6];
-
-            for (int i = 0; i < 6; ++i) {
-                if (tileNBT.hasKey("Gate[" + i + "]")) {
-                    gatesNBT[i] = tileNBT.getCompoundTag("Gate[" + i + "]");
-                }
-            }
-
-            for (int i = 0; i < 6; ++i) {
-                int newI = ForgeDirection.values()[i].getRotation(ForgeDirection.UP).ordinal();
-
-                if (gatesNBT[i] != null) {
-                    rotateGateLeft(gatesNBT[i]);
-                    tileNBT.setTag("Gate[" + newI + "]", gatesNBT[i]);
-                } else {
-                    tileNBT.removeTag("Gate[" + newI + "]");
-                }
-            }
-        }
-    }
-
-    private void rotateGateLeft(NBTTagCompound gateNBT) {
-        for (int i = 0; i < Gate.MAX_STATEMENTS; ++i) {
-            if (gateNBT.hasKey("trigger[" + i + "]")) {
-                IStatement t = StatementManager.statements.get(gateNBT.getString("trigger[" + i + "]"));
-                t = t.rotateLeft();
-                gateNBT.setString("trigger[" + i + "]", t.getUniqueTag());
-            }
-
-            if (gateNBT.hasKey("action[" + i + "]")) {
-                IStatement a = StatementManager.statements.get(gateNBT.getString("action[" + i + "]"));
-                a = a.rotateLeft();
-                gateNBT.setString("action[" + i + "]", a.getUniqueTag());
-            }
-
-            for (int j = 0; j < Gate.MAX_PARAMETERS; ++j) {
-                if (gateNBT.hasKey("triggerParameters[" + i + "][" + j + "]")) {
-                    NBTTagCompound cpt = gateNBT.getCompoundTag("triggerParameters[" + i + "][" + j + "]");
-                    IStatementParameter parameter = StatementManager.createParameter(cpt.getString("kind"));
-                    parameter.readFromNBT(cpt);
-
-                    parameter = parameter.rotateLeft();
-
-                    parameter.writeToNBT(cpt);
-                    gateNBT.setTag("triggerParameters[" + i + "][" + j + "]", cpt);
-                }
-
-                if (gateNBT.hasKey("actionParameters[" + i + "][" + j + "]")) {
-                    NBTTagCompound cpt = gateNBT.getCompoundTag("actionParameters[" + i + "][" + j + "]");
-                    IStatementParameter parameter = StatementManager.createParameter(cpt.getString("kind"));
-                    parameter.readFromNBT(cpt);
-
-                    parameter = parameter.rotateLeft();
-
-                    parameter.writeToNBT(cpt);
-                    gateNBT.setTag("actionParameters[" + i + "][" + j + "]", cpt);
-                }
-            }
-        }
-
-        if (gateNBT.hasKey("direction")) {
-            gateNBT.setInteger(
-                    "direction",
-                    ForgeDirection.values()[gateNBT.getInteger("direction")].getRotation(ForgeDirection.UP).ordinal());
         }
     }
 
@@ -146,47 +83,8 @@ public class SchematicPipe extends SchematicTile {
     }
 
     @Override
-    public void initializeFromObjectAt(IBuilderContext context, int x, int y, int z) {
-        TileEntity tile = context.world().getTileEntity(x, y, z);
-        Pipe<?> pipe = BlockGenericPipe.getPipe(context.world(), x, y, z);
-
-        if (BlockGenericPipe.isValid(pipe)) {
-            tile.writeToNBT(tileNBT);
-
-            // remove all pipe contents
-
-            tileNBT.removeTag("travelingEntities");
-
-            for (ForgeDirection direction : ForgeDirection.values()) {
-                tileNBT.removeTag("tank[" + direction.ordinal() + "]");
-                tileNBT.removeTag("transferState[" + direction.ordinal() + "]");
-            }
-
-            for (int i = 0; i < 6; ++i) {
-                tileNBT.removeTag("powerQuery[" + i + "]");
-                tileNBT.removeTag("nextPowerQuery[" + i + "]");
-                tileNBT.removeTag("internalPower[" + i + "]");
-                tileNBT.removeTag("internalNextPower[" + i + "]");
-            }
-        }
-    }
-
-    @Override
-    public void storeRequirements(IBuilderContext context, int x, int y, int z) {
-        Pipe<?> pipe = BlockGenericPipe.getPipe(context.world(), x, y, z);
-
-        if (BlockGenericPipe.isValid(pipe)) {
-            ArrayList<ItemStack> items = pipe.computeItemDrop();
-            storedRequirements = new ItemStack[items.size() + 1];
-            items.toArray(storedRequirements);
-            storedRequirements[storedRequirements.length
-                    - 1] = new ItemStack(pipe.item, 1, pipe.container.getItemMetadata());
-        }
-    }
-
-    @Override
     public void postProcessing(IBuilderContext context, int x, int y, int z) {
-        Item pipeItem = Item.getItemById(tileNBT.getInteger("pipeId"));
+        Item pipeItem = getPipeItem();
 
         if (BptPipeExtension.contains(pipeItem)) {
             BptPipeExtension.get(pipeItem).postProcessing(this, context);
@@ -200,8 +98,6 @@ public class SchematicPipe extends SchematicTile {
 
     @Override
     public void idsToBlueprint(MappingRegistry registry) {
-        super.idsToBlueprint(registry);
-
         if (tileNBT.hasKey("pipeId")) {
             Item item = Item.getItemById(tileNBT.getInteger("pipeId"));
 
@@ -211,8 +107,6 @@ public class SchematicPipe extends SchematicTile {
 
     @Override
     public void idsToWorld(MappingRegistry registry) {
-        super.idsToWorld(registry);
-
         if (tileNBT.hasKey("pipeId")) {
             try {
                 Item item = registry.getItemForId(tileNBT.getInteger("pipeId"));
@@ -222,43 +116,5 @@ public class SchematicPipe extends SchematicTile {
                 tileNBT.removeTag("pipeId");
             }
         }
-    }
-
-    @Override
-    public void writeSchematicToNBT(NBTTagCompound nbt, MappingRegistry registry) {
-        super.writeSchematicToNBT(nbt, registry);
-        nbt.setInteger("version", 2);
-    }
-
-    @Override
-    public void readSchematicFromNBT(NBTTagCompound nbt, MappingRegistry registry) {
-        super.readSchematicFromNBT(nbt, registry);
-
-        if (!nbt.hasKey("version") || nbt.getInteger("version") < 2) {
-            // Schematics previous to the fixes in version 2 had item id
-            // translation badly broken. We need to flush out information that
-            // would be otherwise corrupted - that is the inventory (with the
-            // old formalism "items") and gate parameters.
-            tileNBT.removeTag("items");
-
-            if (tileNBT.hasKey("Gate")) {
-                NBTTagCompound gateNBT = tileNBT.getCompoundTag("Gate");
-
-                for (int i = 0; i < 8; ++i) {
-                    if (gateNBT.hasKey("triggerParameters[" + i + "]")) {
-                        NBTTagCompound parameterNBT = gateNBT.getCompoundTag("triggerParameters[" + i + "]");
-
-                        if (parameterNBT.hasKey("stack")) {
-                            parameterNBT.removeTag("stack");
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    public BuildingPermission getBuildingPermission() {
-        return permission;
     }
 }

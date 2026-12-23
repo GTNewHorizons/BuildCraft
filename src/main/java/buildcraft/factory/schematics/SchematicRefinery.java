@@ -29,25 +29,4 @@ public class SchematicRefinery extends SchematicTile {
     public void rotateLeft(IBuilderContext context) {
         meta = ForgeDirection.values()[meta].getRotation(ForgeDirection.UP).ordinal();
     }
-
-    @Override
-    public void initializeFromObjectAt(IBuilderContext context, int x, int y, int z) {
-        super.initializeFromObjectAt(context, x, y, z);
-
-        tileNBT.removeTag("tank1");
-        tileNBT.removeTag("tank2");
-        tileNBT.removeTag("result");
-        tileNBT.removeTag("mjStored");
-    }
-
-    @Override
-    public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
-        // to support refineries coming from older blueprints
-        tileNBT.removeTag("tank1");
-        tileNBT.removeTag("tank2");
-        tileNBT.removeTag("result");
-        tileNBT.removeTag("mjStored");
-
-        super.placeInWorld(context, x, y, z, stacks);
-    }
 }

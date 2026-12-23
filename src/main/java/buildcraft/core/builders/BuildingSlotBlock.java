@@ -6,7 +6,6 @@
  */
 package buildcraft.core.builders;
 
-import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -111,30 +110,36 @@ public class BuildingSlotBlock extends BuildingSlot {
                         && getSchematic().getBuildingPermission() == BuildingPermission.ALL
                         && getSchematic() instanceof SchematicBlock) {
                     SchematicBlock sb = (SchematicBlock) getSchematic();
-                    // Copy the old array of stored requirements.
+                    LinkedList<ItemStack> expected = new LinkedList<>();
+                    sb.getRequirementsForPlacement(context, expected);
+
                     ItemStack[] oldRequirementsArray = sb.storedRequirements;
-                    List<ItemStack> oldRequirements = Arrays.asList(oldRequirementsArray);
                     sb.storedRequirements = new ItemStack[0];
                     sb.storeRequirements(context, x, y, z);
-                    for (ItemStack s : sb.storedRequirements) {
-                        boolean contains = false;
-                        for (ItemStack ss : oldRequirements) {
-                            if (getSchematic().isItemMatchingRequirement(s, ss)) {
-                                contains = true;
-                                break;
-                            }
-                        }
-                        if (!contains) {
-                            BCLog.logger.warn(
-                                    "Blueprint has MISMATCHING REQUIREMENTS! Potential corrupted/hacked blueprint! Removed mismatched block.");
-                            BCLog.logger.warn("Location: " + x + ", " + y + ", " + z + " - ItemStack: " + s.toString());
-                            context.world().removeTileEntity(x, y, z);
-                            context.world().setBlockToAir(x, y, z);
-                            return true;
-                        }
-                    }
+                    LinkedList<ItemStack> actual = new LinkedList<>();
+                    sb.getRequirementsForPlacement(context, actual);
+                    boolean matches = !sb.doNotUse() && actual.stream()
+                            .allMatch(s -> expected.stream().anyMatch(ss -> sb.isItemMatchingRequirement(s, ss)));
                     // Restore the stored requirements.
                     sb.storedRequirements = oldRequirementsArray;
+
+                    if (!matches) {
+                        BCLog.logger.warn(
+                                "Blueprint has MISMATCHING REQUIREMENTS! Potential corrupted/hacked blueprint! Removed mismatched block.");
+                        BCLog.logger.warn(
+                                "Location: " + x
+                                        + ", "
+                                        + y
+                                        + ", "
+                                        + z
+                                        + " - Expected: "
+                                        + expected
+                                        + ", actual: "
+                                        + actual);
+                        context.world().removeTileEntity(x, y, z);
+                        context.world().setBlockToAir(x, y, z);
+                        return true;
+                    }
                 }
 
                 // Once the schematic has been written, we're going to issue

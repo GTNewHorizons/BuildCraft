@@ -523,15 +523,19 @@ public class BptBuilderBlueprint extends BptBuilderBase {
         }
 
         IInventory invCopy = new InventoryCopy(builder);
+        HashMap<Fluid, Integer> fluidsUsed = new HashMap<>();
 
         for (ItemStack reqStk : tmpReq) {
             boolean itemBlock = reqStk.getItem() instanceof ItemBlock;
             Fluid fluid = itemBlock ? FluidRegistry.lookupFluidForBlock(((ItemBlock) reqStk.getItem()).field_150939_a)
                     : null;
 
-            if (fluid != null
-                    && builder.drainBuild(new FluidStack(fluid, FluidContainerRegistry.BUCKET_VOLUME), true)) {
-                continue;
+            if (fluid != null) {
+                int fluidUsed = fluidsUsed.getOrDefault(fluid, 0) + FluidContainerRegistry.BUCKET_VOLUME;
+                if (builder.drainBuild(new FluidStack(fluid, fluidUsed), false)) {
+                    fluidsUsed.put(fluid, fluidUsed);
+                    continue;
+                }
             }
 
             for (IInvSlot slotInv : InventoryIterator.getIterable(invCopy, ForgeDirection.UNKNOWN)) {

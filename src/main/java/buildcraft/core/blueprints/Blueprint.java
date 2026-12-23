@@ -103,7 +103,7 @@ public class Blueprint extends BlueprintBase {
         try {
             slot.initializeFromObjectAt(context, x, y, z);
             slot.storeRequirements(context, x, y, z);
-            put(posX, posY, posZ, slot);
+            put(posX, posY, posZ, slot.doNotUse() ? null : slot);
         } catch (Throwable t) {
             // Defensive code against errors in implementers
             t.printStackTrace();

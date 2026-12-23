@@ -6,7 +6,6 @@
  */
 package buildcraft.core.builders;
 
-import java.util.Collections;
 import java.util.LinkedList;
 
 import net.minecraft.item.ItemStack;
@@ -51,7 +50,7 @@ public class BuildingSlotEntity extends BuildingSlot {
     public LinkedList<ItemStack> getRequirements(IBuilderContext context) {
         LinkedList<ItemStack> results = new LinkedList<>();
 
-        Collections.addAll(results, schematic.storedRequirements);
+        schematic.getRequirementsForPlacement(context, results);
 
         return results;
     }

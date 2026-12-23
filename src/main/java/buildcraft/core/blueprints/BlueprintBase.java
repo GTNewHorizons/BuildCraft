@@ -117,7 +117,7 @@ public abstract class BlueprintBase {
         newAnchorZ = anchorX;
 
         for (NBTTagCompound sub : subBlueprintsNBT) {
-            ForgeDirection dir = ForgeDirection.values()[sub.getByte("dir")];
+            ForgeDirection dir = ForgeDirection.getOrientation(sub.getByte("dir"));
 
             dir = dir.getRotation(ForgeDirection.UP);
 

@@ -6,9 +6,10 @@
  */
 package buildcraft.builders.schematics;
 
+import java.util.LinkedList;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityHanging;
-import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -73,25 +74,19 @@ public class SchematicHanging extends SchematicEntity {
     }
 
     @Override
-    public void readFromWorld(IBuilderContext context, Entity entity) {
-        super.readFromWorld(context, entity);
+    protected void copySettings(NBTTagCompound source, NBTTagCompound target) {
+        super.copySettings(source, target);
+        copyTag(source, target, "TileX");
+        copyTag(source, target, "TileY");
+        copyTag(source, target, "TileZ");
+        copyTag(source, target, "Direction");
+        // The picture of a painting
+        copyTag(source, target, "Motive");
+    }
 
-        if (baseItem == Items.item_frame) {
-            NBTTagCompound tag = entityNBT.getCompoundTag("Item");
-            ItemStack stack = ItemStack.loadItemStackFromNBT(tag);
-
-            if (stack != null) {
-                storedRequirements = new ItemStack[2];
-                storedRequirements[0] = new ItemStack(baseItem);
-                storedRequirements[1] = stack;
-            } else {
-                storedRequirements = new ItemStack[1];
-                storedRequirements[0] = new ItemStack(baseItem);
-            }
-        } else {
-            storedRequirements = new ItemStack[1];
-            storedRequirements[0] = new ItemStack(baseItem);
-        }
+    @Override
+    public void getRequirementsForPlacement(IBuilderContext context, LinkedList<ItemStack> requirements) {
+        requirements.add(new ItemStack(baseItem));
     }
 
     @Override

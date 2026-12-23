@@ -6,6 +6,8 @@
  */
 package buildcraft.builders.schematics;
 
+import java.util.LinkedList;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityMinecart;
 import net.minecraft.item.Item;
@@ -54,11 +56,8 @@ public class SchematicMinecart extends SchematicEntity {
     }
 
     @Override
-    public void readFromWorld(IBuilderContext context, Entity entity) {
-        super.readFromWorld(context, entity);
-
-        storedRequirements = new ItemStack[1];
-        storedRequirements[0] = new ItemStack(baseItem);
+    public void getRequirementsForPlacement(IBuilderContext context, LinkedList<ItemStack> requirements) {
+        requirements.add(new ItemStack(baseItem));
     }
 
     @Override

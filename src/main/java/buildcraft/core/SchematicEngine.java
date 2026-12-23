@@ -9,6 +9,7 @@ package buildcraft.core;
 import java.util.LinkedList;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import buildcraft.api.blueprints.IBuilderContext;
@@ -27,17 +28,8 @@ public class SchematicEngine extends SchematicTile {
     }
 
     @Override
-    public void initializeFromObjectAt(IBuilderContext context, int x, int y, int z) {
-        super.initializeFromObjectAt(context, x, y, z);
-
-        TileEngineBase engine = (TileEngineBase) context.world().getTileEntity(x, y, z);
-
-        tileNBT.setInteger("orientation", engine.orientation.ordinal());
-        tileNBT.removeTag("progress");
-        tileNBT.removeTag("energy");
-        tileNBT.removeTag("heat");
-        tileNBT.removeTag("tankFuel");
-        tileNBT.removeTag("tankCoolant");
+    protected void copySettings(NBTTagCompound source, NBTTagCompound target) {
+        target.setInteger("orientation", source.getInteger("orientation"));
     }
 
     @Override

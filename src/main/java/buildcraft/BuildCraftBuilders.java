@@ -77,8 +77,6 @@ import buildcraft.builders.TileQuarry;
 import buildcraft.builders.blueprints.RealBlueprintDeployer;
 import buildcraft.builders.schematics.SchematicAir;
 import buildcraft.builders.schematics.SchematicBed;
-import buildcraft.builders.schematics.SchematicBrewingStand;
-import buildcraft.builders.schematics.SchematicBuilderLike;
 import buildcraft.builders.schematics.SchematicCactus;
 import buildcraft.builders.schematics.SchematicCustomStack;
 import buildcraft.builders.schematics.SchematicDirt;
@@ -92,7 +90,6 @@ import buildcraft.builders.schematics.SchematicFire;
 import buildcraft.builders.schematics.SchematicGlassPane;
 import buildcraft.builders.schematics.SchematicGravel;
 import buildcraft.builders.schematics.SchematicHanging;
-import buildcraft.builders.schematics.SchematicJukebox;
 import buildcraft.builders.schematics.SchematicMetadataMask;
 import buildcraft.builders.schematics.SchematicMinecart;
 import buildcraft.builders.schematics.SchematicPiston;
@@ -463,7 +460,7 @@ public class BuildCraftBuilders extends BuildCraftMod {
         schemes.registerSchematicBlock(Blocks.unpowered_comparator, SchematicRedstoneDiode.class, Items.comparator);
 
         schemes.registerSchematicBlock(Blocks.daylight_detector, SchematicTile.class);
-        schemes.registerSchematicBlock(Blocks.jukebox, SchematicJukebox.class);
+        schemes.registerSchematicBlock(Blocks.jukebox, SchematicTile.class);
         schemes.registerSchematicBlock(Blocks.noteblock, SchematicTile.class);
 
         schemes.registerSchematicBlock(Blocks.redstone_lamp, SchematicRedstoneLamp.class);
@@ -494,7 +491,7 @@ public class BuildCraftBuilders extends BuildCraftMod {
         schemes.registerSchematicBlock(Blocks.golden_rail, SchematicRail.class);
 
         schemes.registerSchematicBlock(Blocks.beacon, SchematicTile.class);
-        schemes.registerSchematicBlock(Blocks.brewing_stand, SchematicBrewingStand.class);
+        schemes.registerSchematicBlock(Blocks.brewing_stand, SchematicTile.class);
         schemes.registerSchematicBlock(Blocks.enchanting_table, SchematicTile.class);
 
         schemes.registerSchematicBlock(Blocks.fire, SchematicFire.class);
@@ -517,10 +514,10 @@ public class BuildCraftBuilders extends BuildCraftMod {
 
         // BuildCraft blocks
         schemes.registerSchematicBlock(architectBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
-        schemes.registerSchematicBlock(builderBlock, SchematicBuilderLike.class);
-        schemes.registerSchematicBlock(fillerBlock, SchematicBuilderLike.class);
+        schemes.registerSchematicBlock(builderBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
+        schemes.registerSchematicBlock(fillerBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
         schemes.registerSchematicBlock(libraryBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
-        schemes.registerSchematicBlock(quarryBlock, SchematicBuilderLike.class);
+        schemes.registerSchematicBlock(quarryBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
 
         if (constructionMarkerBlock != null) {
             schemes.registerSchematicBlock(constructionMarkerBlock, SchematicIgnore.class);

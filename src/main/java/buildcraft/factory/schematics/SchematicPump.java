@@ -25,14 +25,6 @@ public class SchematicPump extends SchematicTile {
     public void storeRequirements(IBuilderContext context, int x, int y, int z) {}
 
     @Override
-    public void initializeFromObjectAt(IBuilderContext context, int x, int y, int z) {
-        super.initializeFromObjectAt(context, x, y, z);
-
-        tileNBT.removeTag("tank");
-        tileNBT.removeTag("mjStored");
-    }
-
-    @Override
     public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
         context.world().setBlock(x, y, z, block, 0, 3);
     }

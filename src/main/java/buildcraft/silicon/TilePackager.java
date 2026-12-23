@@ -466,7 +466,7 @@ public class TilePackager extends TileBuildCraft implements ISidedInventory {
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        return inventoryPublic.isUseableByPlayer(player);
+        return isReachableBy(player);
     }
 
     @Override
