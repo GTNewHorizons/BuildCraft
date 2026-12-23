@@ -54,7 +54,7 @@ public class ContainerRequester extends BuildCraftContainer implements ICommandR
 
     @Override
     public boolean canInteractWith(EntityPlayer player) {
-        return true;
+        return requester.isUseableByPlayer(player);
     }
 
     public void getRequestList() {

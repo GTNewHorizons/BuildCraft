@@ -11,15 +11,16 @@ import java.util.Collections;
 import java.util.LinkedList;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityList;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagDouble;
 import net.minecraft.nbt.NBTTagFloat;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
 
+import buildcraft.api.core.BCLog;
 import buildcraft.api.core.Position;
 
 public class SchematicEntity extends Schematic {
@@ -27,9 +28,7 @@ public class SchematicEntity extends Schematic {
     public Class<? extends Entity> entity;
 
     /**
-     * This tree contains additional data to be stored in the blueprint. By default, it will be initialized from
-     * Schematic.readFromWord with the standard readNBT function of the corresponding tile (if any) and will be loaded
-     * from BptBlock.writeToWorld using the standard writeNBT function.
+     * The settings chosen by {@link #copySettings}. The entity is created with these alone.
      */
     public NBTTagCompound entityNBT = new NBTTagCompound();
 
@@ -47,14 +46,35 @@ public class SchematicEntity extends Schematic {
     }
 
     public void writeToWorld(IBuilderContext context) {
-        Entity e = EntityList.createEntityFromNBT(entityNBT, context.world());
-        if (entity.isInstance(e)) {
+        try {
+            Entity e = entity.getConstructor(World.class).newInstance(context.world());
+            e.readFromNBT(entityNBT);
             context.world().spawnEntityInWorld(e);
+        } catch (ReflectiveOperationException e) {
+            BCLog.logger.warn("Could not create the entity " + entity, e);
         }
     }
 
     public void readFromWorld(IBuilderContext context, Entity entity) {
-        entity.writeToNBTOptional(entityNBT);
+        NBTTagCompound source = new NBTTagCompound();
+        entity.writeToNBTOptional(source);
+        copySettings(source, entityNBT);
+    }
+
+    /**
+     * Copies the data the placed entity is created with. Must not copy anything that contains items.
+     *
+     * @param source The data of the recorded entity. It can come from an edited blueprint.
+     */
+    protected void copySettings(NBTTagCompound source, NBTTagCompound target) {
+        copyTag(source, target, "Pos");
+        copyTag(source, target, "Rotation");
+    }
+
+    protected static void copyTag(NBTTagCompound source, NBTTagCompound target, String key) {
+        if (source.hasKey(key)) {
+            target.setTag(key, source.getTag(key));
+        }
     }
 
     @Override
@@ -134,7 +154,8 @@ public class SchematicEntity extends Schematic {
     public void readSchematicFromNBT(NBTTagCompound nbt, MappingRegistry registry) {
         super.readSchematicFromNBT(nbt, registry);
 
-        entityNBT = nbt.getCompoundTag("entity");
+        entityNBT = new NBTTagCompound();
+        copySettings(nbt.getCompoundTag("entity"), entityNBT);
 
         NBTTagList rq = nbt.getTagList("rq", Constants.NBT.TAG_COMPOUND);
 

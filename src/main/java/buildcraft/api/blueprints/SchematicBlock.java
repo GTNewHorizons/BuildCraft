@@ -15,6 +15,7 @@ import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFalling;
 import net.minecraft.block.BlockLiquid;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -45,12 +46,30 @@ public class SchematicBlock extends SchematicBlockBase {
     @Override
     public void getRequirementsForPlacement(IBuilderContext context, LinkedList<ItemStack> requirements) {
         if (block != null) {
-            if (storedRequirements.length != 0) {
-                Collections.addAll(requirements, storedRequirements);
-            } else {
+            if (storedRequirements.length == 0) {
                 requirements.add(new ItemStack(block, 1, meta));
+                return;
+            }
+
+            // Other drops can depend on fortune or chance, so the block itself is required instead
+            ItemStack silkTouchDrop = dropsItself() ? null
+                    : BuilderAPI.schematicHelper.getSilkTouchDrop(context.world(), block, meta);
+            if (silkTouchDrop != null) {
+                requirements.add(silkTouchDrop);
+            } else {
+                Collections.addAll(requirements, storedRequirements);
             }
         }
+    }
+
+    private boolean dropsItself() {
+        Item item = Item.getItemFromBlock(block);
+        for (ItemStack stack : storedRequirements) {
+            if (stack.getItem() == item) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

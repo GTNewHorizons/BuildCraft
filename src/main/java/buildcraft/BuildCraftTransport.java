@@ -56,7 +56,6 @@ import buildcraft.core.lib.utils.ColorUtils;
 import buildcraft.transport.BlockFilteredBuffer;
 import buildcraft.transport.BlockGenericPipe;
 import buildcraft.transport.FacadePluggable;
-import buildcraft.transport.IDiamondPipe;
 import buildcraft.transport.IMCHandlerTransport;
 import buildcraft.transport.ItemFacade;
 import buildcraft.transport.ItemGateCopier;
@@ -135,7 +134,6 @@ import buildcraft.transport.pluggable.LensPluggable;
 import buildcraft.transport.pluggable.PlugPluggable;
 import buildcraft.transport.pluggable.PowerAdapterPluggable;
 import buildcraft.transport.render.PipeRendererTESR;
-import buildcraft.transport.schematics.BptPipeFiltered;
 import buildcraft.transport.schematics.BptPipeRotatable;
 import buildcraft.transport.schematics.SchematicPipe;
 import buildcraft.transport.statements.ActionEnergyPulsar;
@@ -545,14 +543,6 @@ public class BuildCraftTransport extends BuildCraftMod {
 
         new BptPipeRotatable(pipeItemsDaizuli);
         new BptPipeRotatable(pipeItemsEmzuli);
-
-        for (Item itemPipe : BlockGenericPipe.pipes.keySet()) {
-            Class<? extends Pipe<?>> klazz = BlockGenericPipe.pipes.get(itemPipe);
-
-            if (IDiamondPipe.class.isAssignableFrom(klazz)) {
-                new BptPipeFiltered(itemPipe);
-            }
-        }
 
         PipeEventBus.registerGlobalHandler(new LensFilterHandler());
 

@@ -63,7 +63,7 @@ public class ContainerZonePlan extends BuildCraftContainer implements ICommandRe
 
     @Override
     public boolean canInteractWith(EntityPlayer player) {
-        return true;
+        return map.isUseableByPlayer(player);
     }
 
     public void loadArea(final int index) {

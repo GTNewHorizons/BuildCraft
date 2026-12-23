@@ -6,56 +6,33 @@
  */
 package buildcraft.api.blueprints;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.Random;
 
-import net.minecraft.inventory.IInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 
-import buildcraft.api.core.JavaTools;
-
+/**
+ * Places a block with a tile entity. The tile entity starts out empty, its contents and settings are not copied.
+ */
 public class SchematicTile extends SchematicBlock {
 
     /**
-     * This tree contains additional data to be stored in the blueprint. By default, it will be initialized from
-     * Schematic.readFromWord with the standard readNBT function of the corresponding tile (if any) and will be loaded
-     * from BptBlock.writeToWorld using the standard writeNBT function.
+     * The settings chosen by {@link #copySettings}. Only schematics that need them to place the block use them.
      */
     public NBTTagCompound tileNBT = new NBTTagCompound();
 
-    @Override
-    public void idsToBlueprint(MappingRegistry registry) {
-        registry.scanAndTranslateStacksToRegistry(tileNBT);
-    }
-
-    @Override
-    public void idsToWorld(MappingRegistry registry) {
-        try {
-            registry.scanAndTranslateStacksToWorld(tileNBT);
-        } catch (MappingNotFoundException e) {
-            tileNBT = new NBTTagCompound();
-        }
-    }
+    /**
+     * Copies the settings this schematic applies when it places the block. Must not copy anything that contains items,
+     * fluids or energy.
+     *
+     * @param source The data of the recorded tile entity. It can come from an edited blueprint.
+     */
+    protected void copySettings(NBTTagCompound source, NBTTagCompound target) {}
 
     public void onNBTLoaded() {}
-
-    /**
-     * Places the block in the world, at the location specified in the slot.
-     */
-    @Override
-    public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
-        super.placeInWorld(context, x, y, z, stacks);
-
-        if (block.hasTileEntity(meta)) {
-            tileNBT.setInteger("x", x);
-            tileNBT.setInteger("y", y);
-            tileNBT.setInteger("z", z);
-
-            context.world().setTileEntity(x, y, z, TileEntity.createAndLoadEntity(tileNBT));
-        }
-    }
 
     @Override
     public void initializeFromObjectAt(IBuilderContext context, int x, int y, int z) {
@@ -63,51 +40,71 @@ public class SchematicTile extends SchematicBlock {
 
         if (block.hasTileEntity(meta)) {
             TileEntity tile = context.world().getTileEntity(x, y, z);
+            NBTTagCompound source = new NBTTagCompound();
 
             if (tile != null) {
-                tile.writeToNBT(tileNBT);
+                tile.writeToNBT(source);
             }
 
-            tileNBT = (NBTTagCompound) tileNBT.copy();
+            tileNBT = new NBTTagCompound();
+            // Schematics of other mods expect the id to be present here
+            tileNBT.setString("id", source.getString("id"));
+            copySettings((NBTTagCompound) source.copy(), tileNBT);
             onNBTLoaded();
         }
     }
 
+    /**
+     * Requires the block without its contents.
+     */
     @Override
-    public void storeRequirements(IBuilderContext context, int x, int y, int z) {
-        super.storeRequirements(context, x, y, z);
+    public void getRequirementsForPlacement(IBuilderContext context, LinkedList<ItemStack> requirements) {
+        if (block != null) {
+            ItemStack stack = getStoredBlock();
+            requirements.add(stack != null ? stack : new ItemStack(block, 1, block.damageDropped(meta)));
+        }
+    }
 
-        if (block.hasTileEntity(meta)) {
-            TileEntity tile = context.world().getTileEntity(x, y, z);
+    /**
+     * Blocks that keep their type in the tile entity cannot be placed without its data.
+     */
+    @Override
+    public boolean doNotUse() {
+        return super.doNotUse() || storedRequirements.length != 0 && getStoredBlock() == null;
+    }
 
-            if (tile instanceof IInventory) {
-                IInventory inv = (IInventory) tile;
+    /**
+     * @return The stored requirement that is the plain block, or null if there is none.
+     */
+    private ItemStack getStoredBlock() {
+        Item blockItem = Item.getItemFromBlock(block);
+        Item droppedItem = block.getItemDropped(meta, new Random(), 0);
 
-                ArrayList<ItemStack> rqs = new ArrayList<>();
-
-                for (int i = 0; i < inv.getSizeInventory(); ++i) {
-                    if (inv.getStackInSlot(i) != null) {
-                        rqs.add(inv.getStackInSlot(i));
-                    }
-                }
-
-                storedRequirements = JavaTools.concat(storedRequirements, rqs.toArray(new ItemStack[rqs.size()]));
+        for (ItemStack stack : storedRequirements) {
+            int damage = stack.getItemDamage();
+            if ((stack.getItem() == blockItem || stack.getItem() == droppedItem) && !stack.hasTagCompound()
+                    && (damage == meta || damage == block.damageDropped(meta))) {
+                return new ItemStack(stack.getItem(), 1, damage);
             }
         }
+        return null;
     }
 
     @Override
     public void writeSchematicToNBT(NBTTagCompound nbt, MappingRegistry registry) {
         super.writeSchematicToNBT(nbt, registry);
 
-        nbt.setTag("blockCpt", tileNBT);
+        NBTTagCompound settings = new NBTTagCompound();
+        copySettings(tileNBT, settings);
+        nbt.setTag("blockCpt", settings);
     }
 
     @Override
     public void readSchematicFromNBT(NBTTagCompound nbt, MappingRegistry registry) {
         super.readSchematicFromNBT(nbt, registry);
 
-        tileNBT = nbt.getCompoundTag("blockCpt");
+        tileNBT = new NBTTagCompound();
+        copySettings(nbt.getCompoundTag("blockCpt"), tileNBT);
         onNBTLoaded();
     }
 

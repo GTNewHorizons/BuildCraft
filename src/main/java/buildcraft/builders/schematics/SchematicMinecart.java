@@ -61,21 +61,6 @@ public class SchematicMinecart extends SchematicEntity {
     }
 
     @Override
-    public void writeToWorld(IBuilderContext context) {
-        // The contents are not part of the requirements
-        entityNBT.removeTag("Items");
-        super.writeToWorld(context);
-    }
-
-    @Override
-    public void readFromWorld(IBuilderContext context, Entity entity) {
-        super.readFromWorld(context, entity);
-
-        storedRequirements = new ItemStack[1];
-        storedRequirements[0] = new ItemStack(baseItem);
-    }
-
-    @Override
     public boolean isAlreadyBuilt(IBuilderContext context) {
         NBTTagList nbttaglist = entityNBT.getTagList("Pos", 6);
         Position newPosition = new Position(

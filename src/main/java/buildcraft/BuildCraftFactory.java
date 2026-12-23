@@ -50,7 +50,6 @@ import buildcraft.factory.TileMiningWell;
 import buildcraft.factory.TilePump;
 import buildcraft.factory.TileRefinery;
 import buildcraft.factory.TileTank;
-import buildcraft.factory.schematics.SchematicAutoWorkbench;
 import buildcraft.factory.schematics.SchematicPump;
 import buildcraft.factory.schematics.SchematicRefinery;
 import buildcraft.factory.schematics.SchematicTileIgnoreState;
@@ -117,7 +116,7 @@ public class BuildCraftFactory extends BuildCraftMod {
         BuilderAPI.schematicRegistry
                 .registerSchematicBlock(miningWellBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
         BuilderAPI.schematicRegistry.registerSchematicBlock(floodGateBlock, SchematicTileIgnoreState.class);
-        BuilderAPI.schematicRegistry.registerSchematicBlock(autoWorkbenchBlock, SchematicAutoWorkbench.class);
+        BuilderAPI.schematicRegistry.registerSchematicBlock(autoWorkbenchBlock, SchematicTile.class);
         BuilderAPI.schematicRegistry.registerSchematicBlock(hopperBlock, SchematicTile.class);
         BuilderAPI.schematicRegistry.registerSchematicBlock(plainPipeBlock, SchematicFree.class);
 

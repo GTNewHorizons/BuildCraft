@@ -99,7 +99,7 @@ public class TileRequester extends TileBuildCraft implements IInventory, IReques
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer entityPlayer) {
-        return inv.isUseableByPlayer(entityPlayer);
+        return isReachableBy(entityPlayer);
     }
 
     @Override
