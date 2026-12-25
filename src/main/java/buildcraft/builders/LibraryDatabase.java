@@ -107,8 +107,8 @@ public class LibraryDatabase {
     }
 
     public void add(LibraryId base, NBTTagCompound compound) {
-        // The name is part of the file name
-        base.name = base.name.replace('/', '_').replace(File.separatorChar, '_');
+        // The name is part of the file name, and Windows reserves more characters
+        base.name = base.name.replaceAll(File.separatorChar == '\\' ? "[/\\\\:]" : "/", "_");
         save(base, compound);
 
         if (!blueprintIds.contains(base)) {
