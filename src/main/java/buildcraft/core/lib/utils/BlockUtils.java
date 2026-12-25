@@ -348,7 +348,8 @@ public final class BlockUtils {
     public static boolean isCurrentTile(TileEntity tile) {
         World world = tile.getWorldObj();
         return world.blockExists(tile.xCoord, tile.yCoord, tile.zCoord)
-                && world.getTileEntity(tile.xCoord, tile.yCoord, tile.zCoord) == tile;
+                && world.getChunkFromBlockCoords(tile.xCoord, tile.zCoord)
+                        .getTileEntityUnsafe(tile.xCoord & 15, tile.yCoord, tile.zCoord & 15) == tile;
     }
 
     public static TileEntityChest getOtherDoubleChest(TileEntity inv) {
