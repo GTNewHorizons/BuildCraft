@@ -342,6 +342,15 @@ public final class BlockUtils {
         world.func_147453_f(x, y, z, block);
     }
 
+    /**
+     * Whether this tile is still the one at its position in the world. This does not load its chunk.
+     */
+    public static boolean isCurrentTile(TileEntity tile) {
+        World world = tile.getWorldObj();
+        return world.blockExists(tile.xCoord, tile.yCoord, tile.zCoord)
+                && world.getTileEntity(tile.xCoord, tile.yCoord, tile.zCoord) == tile;
+    }
+
     public static TileEntityChest getOtherDoubleChest(TileEntity inv) {
         if (inv instanceof TileEntityChest) {
             TileEntityChest chest = (TileEntityChest) inv;
