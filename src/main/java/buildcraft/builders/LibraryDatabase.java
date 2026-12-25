@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -76,8 +75,20 @@ public class LibraryDatabase {
         }
     }
 
+    /**
+     * @return The file name for this id, or null if it is not a valid library file.
+     */
+    private static String getFileName(LibraryId id) {
+        String name = id + "." + id.extension;
+        boolean valid = LibraryAPI.getHandlerFor(id.extension) != null && new File(name).getName().equals(name);
+        return valid ? name : null;
+    }
+
     protected File getBlueprintFile(LibraryId id) {
-        String name = String.format(Locale.ENGLISH, "%s." + id.extension, id.toString());
+        String name = getFileName(id);
+        if (name == null) {
+            return null;
+        }
 
         for (File dir : inputDirs) {
             File f = new File(dir, name);
@@ -91,12 +102,13 @@ public class LibraryDatabase {
     }
 
     protected File getBlueprintOutputFile(LibraryId id) {
-        String name = String.format(Locale.ENGLISH, "%s." + id.extension, id.toString());
-
-        return new File(outputDir, name);
+        String name = getFileName(id);
+        return name != null ? new File(outputDir, name) : null;
     }
 
     public void add(LibraryId base, NBTTagCompound compound) {
+        // The name is part of the file name
+        base.name = base.name.replace('/', '_').replace(File.separatorChar, '_');
         save(base, compound);
 
         if (!blueprintIds.contains(base)) {
@@ -109,6 +121,11 @@ public class LibraryDatabase {
         byte[] data = NBTUtils.save(compound);
         base.generateUniqueId(data);
         File blueprintFile = getBlueprintOutputFile(base);
+
+        if (blueprintFile == null) {
+            BCLog.logger.error(String.format("Failed to save library file: invalid file name for %s", base));
+            return;
+        }
 
         if (!blueprintFile.exists()) {
             try {

@@ -132,6 +132,10 @@ public abstract class ItemBlueprint extends ItemBuildCraft implements IBlueprint
         }
 
         NBTTagCompound nbt = BuildCraftBuilders.serverDB.load(id);
+        if (nbt == null) {
+            return null;
+        }
+
         BlueprintBase base;
         if (((IBlueprintItem) stack.getItem()).getType(stack) == IBlueprintItem.Type.TEMPLATE) {
             base = new Template();
