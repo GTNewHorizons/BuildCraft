@@ -237,11 +237,11 @@ public class PipeTransportItems extends PipeTransport implements IDebuggable {
     }
 
     private boolean canReceivePipeObjects(ForgeDirection o, TravelingItem item) {
-        TileEntity entity = container.getTile(o);
-
         if (!container.isPipeConnected(o)) {
             return false;
         }
+
+        TileEntity entity = container.getTile(o, true);
 
         if (entity instanceof IPipeTile) {
             Pipe<?> pipe = (Pipe<?>) ((IPipeTile) entity).getPipe();

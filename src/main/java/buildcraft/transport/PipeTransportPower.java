@@ -194,7 +194,7 @@ public class PipeTransportPower extends PipeTransport implements IDebuggable {
         init();
 
         for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
-            if (tiles[side.ordinal()] != null && tiles[side.ordinal()].isInvalid()) {
+            if (container.isPipeConnected(side) && tiles[side.ordinal()] != container.getTile(side)) {
                 updateTile(side);
             }
         }

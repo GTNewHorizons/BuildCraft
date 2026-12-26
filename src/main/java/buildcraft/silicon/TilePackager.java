@@ -20,6 +20,7 @@ import buildcraft.core.lib.block.TileBuildCraft;
 import buildcraft.core.lib.inventory.InventoryIterator;
 import buildcraft.core.lib.inventory.SimpleInventory;
 import buildcraft.core.lib.inventory.StackHelper;
+import buildcraft.core.lib.utils.BlockUtils;
 import buildcraft.core.lib.utils.NBTUtils;
 import gnu.trove.map.hash.TObjectIntHashMap;
 import io.netty.buffer.ByteBuf;
@@ -38,7 +39,7 @@ public class TilePackager extends TileBuildCraft implements ISidedInventory {
 
         public boolean isValid() {
             return location.getSizeInventory() > slot
-                    && (!(location instanceof TileEntity) || !((TileEntity) location).isInvalid());
+                    && (!(location instanceof TileEntity) || BlockUtils.isCurrentTile((TileEntity) location));
         }
 
         public ItemStack getStack() {

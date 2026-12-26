@@ -51,6 +51,7 @@ import buildcraft.core.lib.network.IGuiReturnHandler;
 import buildcraft.core.lib.network.ISyncedTile;
 import buildcraft.core.lib.network.Packet;
 import buildcraft.core.lib.network.PacketTileState;
+import buildcraft.core.lib.utils.BlockUtils;
 import buildcraft.core.lib.utils.Utils;
 import buildcraft.transport.ItemFacade.FacadeState;
 import buildcraft.transport.gates.GateFactory;
@@ -368,6 +369,10 @@ public class TileGenericPipe extends TileEntity
     @Override
     public void updateEntity() {
         if (!worldObj.isRemote) {
+            if (!BlockUtils.isCurrentTile(this)) {
+                return;
+            }
+
             if (deletePipe) {
                 worldObj.setBlockToAir(xCoord, yCoord, zCoord);
             }

@@ -667,7 +667,8 @@ public class PipeTransportFluids extends PipeTransport implements IFluidHandler,
             transferState[direction.ordinal()] = TransferState.None;
             renderCache.amount[direction.ordinal()] = 0;
             canReceiveCache[direction.ordinal()] = false;
-        } else {
+        } else if (container.getTileCache()[direction.ordinal()].exists()) {
+            // For blocks which are not loaded, keep the old value.
             canReceiveCache[direction.ordinal()] = canReceiveFluid(direction);
         }
     }
