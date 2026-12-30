@@ -411,6 +411,11 @@ public abstract class TileEngineBase extends TileBuildCraft
     }
 
     public boolean isOrientationValid() {
+        // Keep facing a block which is not loaded.
+        if (!worldObj.blockExists(xCoord + orientation.offsetX, yCoord, zCoord + orientation.offsetZ)) {
+            return true;
+        }
+
         Object tile = getEnergyProvider(orientation);
 
         return isPoweredTile(tile, orientation);

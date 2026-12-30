@@ -217,7 +217,7 @@ public final class InvUtils {
     public static IInventory getInventory(IInventory inv) {
         if (inv instanceof TileEntityChest) {
             TileEntityChest adjacent = BlockUtils.getOtherDoubleChest((TileEntityChest) inv);
-            if (adjacent != null) {
+            if (adjacent != null && BlockUtils.isCurrentTile(adjacent)) {
                 return new InventoryLargeChest("", inv, adjacent);
             }
             return inv;

@@ -24,6 +24,7 @@ import buildcraft.core.lib.RFBattery;
 import buildcraft.core.lib.TileBuffer;
 import buildcraft.core.lib.network.Packet;
 import buildcraft.core.lib.network.PacketTileUpdate;
+import buildcraft.core.lib.utils.BlockUtils;
 import buildcraft.core.lib.utils.Utils;
 import cofh.api.energy.IEnergyHandler;
 import io.netty.buffer.ByteBuf;
@@ -236,6 +237,10 @@ public abstract class TileBuildCraft extends TileEntity implements IEnergyHandle
     }
 
     public TileEntity getTile(ForgeDirection side) {
+        if (!BlockUtils.isCurrentTile(this)) {
+            return null;
+        }
+
         if (cache == null) {
             cache = TileBuffer.makeBuffer(worldObj, xCoord, yCoord, zCoord, false);
         }
