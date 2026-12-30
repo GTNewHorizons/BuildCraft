@@ -6,9 +6,12 @@
  */
 package buildcraft.core.lib;
 
+import java.lang.ref.WeakReference;
+
 import net.minecraft.block.Block;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import buildcraft.api.core.SafeTimeTracker;
@@ -18,6 +21,7 @@ public final class TileBuffer {
 
     private Block block = null;
     private TileEntity tile;
+    private WeakReference<Chunk> chunk = new WeakReference<>(null);
 
     private final SafeTimeTracker tracker = new SafeTimeTracker(20, 5);
     private final World world;
@@ -35,13 +39,19 @@ public final class TileBuffer {
     }
 
     public void refresh() {
+        refresh(loadUnloaded);
+    }
+
+    private void refresh(boolean loadChunk) {
         tile = null;
         block = null;
+        chunk.clear();
 
-        if (!loadUnloaded && !world.blockExists(x, y, z)) {
+        if (!loadChunk && !world.blockExists(x, y, z)) {
             return;
         }
 
+        chunk = new WeakReference<>(world.getChunkFromBlockCoords(x, z));
         block = world.getBlock(x, y, z);
 
         if (block != null && block.hasTileEntity(world.getBlockMetadata(x, y, z))) {
@@ -52,13 +62,23 @@ public final class TileBuffer {
     public void set(Block block, TileEntity tile) {
         this.block = block;
         this.tile = tile;
+        chunk = new WeakReference<>(world.getChunkFromBlockCoords(x, z));
         tracker.markTime(world);
     }
 
+    /**
+     * Whether the last refresh still applies to the current chunk.
+     */
+    private boolean isChunkLoaded() {
+        Chunk current = chunk.get();
+        return current != null && current.isChunkLoaded;
+    }
+
     private void tryRefresh() {
-        if (Utils.CAULDRON_DETECTED || (tile != null && tile.isInvalid())
+        if (Utils.CAULDRON_DETECTED || !isChunkLoaded()
+                || (tile != null && tile.isInvalid())
                 || (tile == null && tracker.markTimeIfDelay(world))) {
-            refresh();
+            refresh(false);
         }
     }
 
@@ -72,14 +92,19 @@ public final class TileBuffer {
         return getTile(false);
     }
 
+    /**
+     * @param forceUpdate Update the tile now instead of waiting for the next regular update. With loadUnloaded, this
+     *                    also loads its chunk when needed.
+     */
     public TileEntity getTile(boolean forceUpdate) {
-        if (!Utils.CAULDRON_DETECTED && tile != null && !tile.isInvalid()) {
+        if (!Utils.CAULDRON_DETECTED && tile != null && !tile.isInvalid() && isChunkLoaded()) {
             return tile;
         }
 
-        if (Utils.CAULDRON_DETECTED || (forceUpdate && tile != null && tile.isInvalid())
+        if (Utils.CAULDRON_DETECTED || !isChunkLoaded()
+                || (forceUpdate && tile != null && tile.isInvalid())
                 || tracker.markTimeIfDelay(world)) {
-            refresh();
+            refresh(forceUpdate && loadUnloaded);
 
             if (tile != null && !tile.isInvalid()) {
                 return tile;
@@ -90,10 +115,6 @@ public final class TileBuffer {
     }
 
     public boolean exists() {
-        if (tile != null && !Utils.CAULDRON_DETECTED && !tile.isInvalid()) {
-            return true;
-        }
-
         return world.blockExists(x, y, z);
     }
 

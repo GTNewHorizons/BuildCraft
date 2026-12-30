@@ -165,6 +165,10 @@ public class TilePump extends TileBuildCraft implements IHasWork, IFluidHandler,
     }
 
     private void pushToConsumers() {
+        if (!BlockUtils.isCurrentTile(this)) {
+            return;
+        }
+
         if (cache == null) {
             cache = TileBuffer.makeBuffer(worldObj, xCoord, yCoord, zCoord, false);
         }
