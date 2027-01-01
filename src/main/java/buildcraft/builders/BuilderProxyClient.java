@@ -11,6 +11,7 @@ import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 
 import buildcraft.BuildCraftBuilders;
+import buildcraft.BuildCraftCore;
 import buildcraft.builders.render.RenderArchitect;
 import buildcraft.builders.render.RenderBuilderTile;
 import buildcraft.builders.render.RenderConstructionMarker;
@@ -36,14 +37,18 @@ public class BuilderProxyClient extends BuilderProxy {
     public void registerBlockRenderers() {
         super.registerBlockRenderers();
 
-        ClientRegistry.bindTileEntitySpecialRenderer(TileBuilder.class, new RenderBuilderTile());
-        ClientRegistry.bindTileEntitySpecialRenderer(TileConstructionMarker.class, new RenderConstructionMarker());
-
         ClientRegistry.bindTileEntitySpecialRenderer(
                 TileFiller.class,
                 new RenderMultiTESR(
                         new TileEntitySpecialRenderer[] { new RenderLEDTile(BuildCraftBuilders.fillerBlock),
                                 new RenderFiller() }));
+
+        if (!BuildCraftCore.unmaintainedContent) {
+            return;
+        }
+
+        ClientRegistry.bindTileEntitySpecialRenderer(TileBuilder.class, new RenderBuilderTile());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileConstructionMarker.class, new RenderConstructionMarker());
 
         ClientRegistry.bindTileEntitySpecialRenderer(
                 TileQuarry.class,

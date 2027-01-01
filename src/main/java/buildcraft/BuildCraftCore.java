@@ -203,6 +203,8 @@ public class BuildCraftCore extends BuildCraftMod {
     public static boolean hideFluidNumbers = false;
     public static boolean canEnginesExplode = false;
     public static boolean experimentalContent = false;
+    /** Whether the Quarry, the blueprint machines and the builder robot are registered. */
+    public static boolean unmaintainedContent = false;
     public static boolean alphaPassBugPresent = true;
     public static int maxPaintedBlocks = -1;
     public static int itemLifespan = 1200;
@@ -409,6 +411,11 @@ public class BuildCraftCore extends BuildCraftMod {
                 "experimental.experimentalContent",
                 false,
                 "Enable experimental content",
+                ConfigManager.RestartRequirement.GAME);
+        mainConfigManager.register(
+                "general.unmaintainedContent",
+                false,
+                "Adds the Quarry, Builder, Architect Table, Electronic Library, Construction Marker, templates and builder robot. They are unmaintained and not recommended on public servers. Turning this off removes the ones already placed.",
                 ConfigManager.RestartRequirement.GAME);
 
         reloadConfig(ConfigManager.RestartRequirement.GAME);
@@ -783,6 +790,7 @@ public class BuildCraftCore extends BuildCraftMod {
             longUpdateFactor = mainConfigManager.get("network.longUpdateFactor").getInt();
             colorBlindMode = mainConfigManager.get("display.colorBlindMode").getBoolean();
             experimentalContent = mainConfigManager.get("experimental.experimentalContent").getBoolean();
+            unmaintainedContent = mainConfigManager.get("general.unmaintainedContent").getBoolean();
 
             reloadConfig(ConfigManager.RestartRequirement.WORLD);
         } else if (restartType == ConfigManager.RestartRequirement.WORLD) {

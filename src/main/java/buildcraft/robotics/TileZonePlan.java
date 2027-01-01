@@ -264,7 +264,7 @@ public class TileZonePlan extends TileBuildCraft implements IInventory {
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer entityplayer) {
-        return inv.isUseableByPlayer(entityplayer);
+        return isReachableBy(entityplayer);
     }
 
     @Override

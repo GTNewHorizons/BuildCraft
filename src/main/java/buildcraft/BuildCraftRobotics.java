@@ -288,7 +288,7 @@ public class BuildCraftRobotics extends BuildCraftMod {
 
         // Most expensive
         // Overpowered galore!
-        if (Loader.isModLoaded("BuildCraft|Builders")) {
+        if (BuildCraftCore.unmaintainedContent && Loader.isModLoaded("BuildCraft|Builders")) {
             RedstoneBoardRegistry.instance.registerBoardType(
                     new BCBoardNBT("buildcraft:boardRobotBuilder", "builder", BoardRobotBuilder.class, "yellow"),
                     512000);
@@ -331,7 +331,7 @@ public class BuildCraftRobotics extends BuildCraftMod {
                 BoardRobotBomber.class,
                 "boardRobotBomber",
                 "buildcraft.core.robots.boards.BoardRobotBomber");
-        if (Loader.isModLoaded("BuildCraft|Builders")) {
+        if (BuildCraftCore.unmaintainedContent && Loader.isModLoaded("BuildCraft|Builders")) {
             RobotManager.registerAIRobot(
                     BoardRobotBuilder.class,
                     "boardRobotBuilder",
