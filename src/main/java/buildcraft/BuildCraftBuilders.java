@@ -13,6 +13,7 @@ import java.io.File;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.util.List;
+import java.util.Set;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.TextureMap;
@@ -36,6 +37,7 @@ import net.minecraftforge.common.ForgeChunkManager;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Property;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 
 import buildcraft.api.blueprints.BlueprintDeployer;
@@ -148,6 +150,15 @@ import cpw.mods.fml.relauncher.SideOnly;
         modid = "BuildCraft|Builders",
         dependencies = DefaultProps.DEPENDENCY_CORE)
 public class BuildCraftBuilders extends BuildCraftMod {
+
+    private static final Set<String> UNMAINTAINED_NAMES = ImmutableSet.of(
+            "BuildCraft|Builders:architectBlock",
+            "BuildCraft|Builders:builderBlock",
+            "BuildCraft|Builders:constructionMarkerBlock",
+            "BuildCraft|Builders:frameBlock",
+            "BuildCraft|Builders:libraryBlock",
+            "BuildCraft|Builders:machineBlock",
+            "BuildCraft|Builders:templateItem");
 
     @Mod.Instance("BuildCraft|Builders")
     public static BuildCraftBuilders instance;
@@ -353,7 +364,9 @@ public class BuildCraftBuilders extends BuildCraftMod {
 
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent evt) {
-        HeuristicBlockDetection.start();
+        if (BuildCraftCore.unmaintainedContent) {
+            HeuristicBlockDetection.start();
+        }
         ForgeChunkManager.setForcedChunkLoadingCallback(instance, new QuarryChunkloadCallback());
 
         if (debugPrintSchematicList) {
@@ -516,17 +529,16 @@ public class BuildCraftBuilders extends BuildCraftMod {
         schemes.registerSchematicEntity(EntityItemFrame.class, SchematicHanging.class, Items.item_frame);
 
         // BuildCraft blocks
-        schemes.registerSchematicBlock(architectBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
-        schemes.registerSchematicBlock(builderBlock, SchematicBuilderLike.class);
         schemes.registerSchematicBlock(fillerBlock, SchematicBuilderLike.class);
-        schemes.registerSchematicBlock(libraryBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
-        schemes.registerSchematicBlock(quarryBlock, SchematicBuilderLike.class);
 
-        if (constructionMarkerBlock != null) {
+        if (BuildCraftCore.unmaintainedContent) {
+            schemes.registerSchematicBlock(architectBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
+            schemes.registerSchematicBlock(builderBlock, SchematicBuilderLike.class);
+            schemes.registerSchematicBlock(libraryBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
+            schemes.registerSchematicBlock(quarryBlock, SchematicBuilderLike.class);
             schemes.registerSchematicBlock(constructionMarkerBlock, SchematicIgnore.class);
+            schemes.registerSchematicBlock(frameBlock, SchematicFree.class);
         }
-
-        schemes.registerSchematicBlock(frameBlock, SchematicFree.class);
 
         // Factories required to save entities in world
 
@@ -538,56 +550,58 @@ public class BuildCraftBuilders extends BuildCraftMod {
         LibraryAPI.registerHandler(new LibraryBlueprintTypeHandler(true)); // Blueprint
         LibraryAPI.registerHandler(new LibraryBookTypeHandler());
 
-        BlueprintDeployer.instance = new RealBlueprintDeployer();
+        if (BuildCraftCore.unmaintainedContent) {
+            BlueprintDeployer.instance = new RealBlueprintDeployer();
 
-        architectAchievement = BuildCraftCore.achievementManager.registerAchievement(
-                new Achievement(
-                        "achievement.architect",
-                        "architectAchievement",
-                        11,
-                        2,
-                        BuildCraftBuilders.architectBlock,
-                        BuildCraftCore.goldGearAchievement));
-        builderAchievement = BuildCraftCore.achievementManager.registerAchievement(
-                new Achievement(
-                        "achievement.builder",
-                        "builderAchievement",
-                        13,
-                        2,
-                        BuildCraftBuilders.builderBlock,
-                        architectAchievement));
-        blueprintAchievement = BuildCraftCore.achievementManager.registerAchievement(
-                new Achievement(
-                        "achievement.blueprint",
-                        "blueprintAchievement",
-                        11,
-                        4,
-                        BuildCraftBuilders.blueprintItem,
-                        architectAchievement));
-        templateAchievement = BuildCraftCore.achievementManager.registerAchievement(
-                new Achievement(
-                        "achievement.template",
-                        "templateAchievement",
-                        13,
-                        4,
-                        BuildCraftBuilders.templateItem,
-                        blueprintAchievement));
-        libraryAchievement = BuildCraftCore.achievementManager.registerAchievement(
-                new Achievement(
-                        "achievement.blueprintLibrary",
-                        "blueprintLibraryAchievement",
-                        15,
-                        2,
-                        BuildCraftBuilders.libraryBlock,
-                        builderAchievement));
-        chunkDestroyerAchievement = BuildCraftCore.achievementManager.registerAchievement(
-                new Achievement(
-                        "achievement.chunkDestroyer",
-                        "chunkDestroyerAchievement",
-                        9,
-                        2,
-                        quarryBlock,
-                        BuildCraftCore.diamondGearAchievement));
+            architectAchievement = BuildCraftCore.achievementManager.registerAchievement(
+                    new Achievement(
+                            "achievement.architect",
+                            "architectAchievement",
+                            11,
+                            2,
+                            BuildCraftBuilders.architectBlock,
+                            BuildCraftCore.goldGearAchievement));
+            builderAchievement = BuildCraftCore.achievementManager.registerAchievement(
+                    new Achievement(
+                            "achievement.builder",
+                            "builderAchievement",
+                            13,
+                            2,
+                            BuildCraftBuilders.builderBlock,
+                            architectAchievement));
+            blueprintAchievement = BuildCraftCore.achievementManager.registerAchievement(
+                    new Achievement(
+                            "achievement.blueprint",
+                            "blueprintAchievement",
+                            11,
+                            4,
+                            BuildCraftBuilders.blueprintItem,
+                            architectAchievement));
+            templateAchievement = BuildCraftCore.achievementManager.registerAchievement(
+                    new Achievement(
+                            "achievement.template",
+                            "templateAchievement",
+                            13,
+                            4,
+                            BuildCraftBuilders.templateItem,
+                            blueprintAchievement));
+            libraryAchievement = BuildCraftCore.achievementManager.registerAchievement(
+                    new Achievement(
+                            "achievement.blueprintLibrary",
+                            "blueprintLibraryAchievement",
+                            15,
+                            2,
+                            BuildCraftBuilders.libraryBlock,
+                            builderAchievement));
+            chunkDestroyerAchievement = BuildCraftCore.achievementManager.registerAchievement(
+                    new Achievement(
+                            "achievement.chunkDestroyer",
+                            "chunkDestroyerAchievement",
+                            9,
+                            2,
+                            quarryBlock,
+                            BuildCraftCore.diamondGearAchievement));
+        }
 
         if (BuildCraftCore.loadDefaultRecipes) {
             loadRecipes();
@@ -598,19 +612,40 @@ public class BuildCraftBuilders extends BuildCraftMod {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent evt) {
-        templateItem = new ItemBlueprintTemplate();
-        templateItem.setUnlocalizedName("templateItem");
-        BCRegistry.INSTANCE.registerItem(templateItem, false);
-
         blueprintItem = new ItemBlueprintStandard();
         blueprintItem.setUnlocalizedName("blueprintItem");
         BCRegistry.INSTANCE.registerItem(blueprintItem, false);
 
-        quarryBlock = (BlockQuarry) CompatHooks.INSTANCE.getBlock(BlockQuarry.class);
-        BCRegistry.INSTANCE.registerBlock(quarryBlock.setBlockName("machineBlock"), false);
-
         fillerBlock = (BlockFiller) CompatHooks.INSTANCE.getBlock(BlockFiller.class);
         BCRegistry.INSTANCE.registerBlock(fillerBlock.setBlockName("fillerBlock"), false);
+
+        BCRegistry.INSTANCE.registerTileEntity(TileMarker.class, "Marker");
+        BCRegistry.INSTANCE.registerTileEntity(TileFiller.class, "Filler");
+        BCRegistry.INSTANCE.registerTileEntity(TilePathMarker.class, "net.minecraft.src.builders.TilePathMarker");
+
+        if (BuildCraftCore.unmaintainedContent) {
+            registerUnmaintainedContent();
+        }
+
+        SchematicRegistry.INSTANCE.readConfiguration(BuildCraftCore.mainConfiguration);
+
+        if (BuildCraftCore.mainConfiguration.hasChanged()) {
+            BuildCraftCore.mainConfiguration.save();
+        }
+
+        MinecraftForge.EVENT_BUS.register(this);
+        FMLCommonHandler.instance().bus().register(this);
+
+        StatementManager.registerActionProvider(new BuildersActionProvider());
+    }
+
+    private static void registerUnmaintainedContent() {
+        templateItem = new ItemBlueprintTemplate();
+        templateItem.setUnlocalizedName("templateItem");
+        BCRegistry.INSTANCE.registerItem(templateItem, false);
+
+        quarryBlock = (BlockQuarry) CompatHooks.INSTANCE.getBlock(BlockQuarry.class);
+        BCRegistry.INSTANCE.registerBlock(quarryBlock.setBlockName("machineBlock"), false);
 
         frameBlock = new BlockFrame();
         BCRegistry.INSTANCE.registerBlock(frameBlock.setBlockName("frameBlock"), true);
@@ -624,15 +659,6 @@ public class BuildCraftBuilders extends BuildCraftMod {
         libraryBlock = (BlockBlueprintLibrary) CompatHooks.INSTANCE.getBlock(BlockBlueprintLibrary.class);
         BCRegistry.INSTANCE.registerBlock(libraryBlock.setBlockName("libraryBlock"), false);
 
-        BCRegistry.INSTANCE.registerTileEntity(TileQuarry.class, "Machine");
-        BCRegistry.INSTANCE.registerTileEntity(TileMarker.class, "Marker");
-        BCRegistry.INSTANCE.registerTileEntity(TileFiller.class, "Filler");
-        BCRegistry.INSTANCE.registerTileEntity(TileBuilder.class, "net.minecraft.src.builders.TileBuilder");
-        BCRegistry.INSTANCE.registerTileEntity(TileArchitect.class, "net.minecraft.src.builders.TileTemplate");
-        BCRegistry.INSTANCE.registerTileEntity(TilePathMarker.class, "net.minecraft.src.builders.TilePathMarker");
-        BCRegistry.INSTANCE
-                .registerTileEntity(TileBlueprintLibrary.class, "net.minecraft.src.builders.TileBlueprintLibrary");
-
         constructionMarkerBlock = (BlockConstructionMarker) CompatHooks.INSTANCE
                 .getBlock(BlockConstructionMarker.class);
         BCRegistry.INSTANCE.registerBlock(
@@ -640,19 +666,13 @@ public class BuildCraftBuilders extends BuildCraftMod {
                 ItemConstructionMarker.class,
                 false);
 
+        BCRegistry.INSTANCE.registerTileEntity(TileQuarry.class, "Machine");
+        BCRegistry.INSTANCE.registerTileEntity(TileBuilder.class, "net.minecraft.src.builders.TileBuilder");
+        BCRegistry.INSTANCE.registerTileEntity(TileArchitect.class, "net.minecraft.src.builders.TileTemplate");
+        BCRegistry.INSTANCE
+                .registerTileEntity(TileBlueprintLibrary.class, "net.minecraft.src.builders.TileBlueprintLibrary");
         BCRegistry.INSTANCE
                 .registerTileEntity(TileConstructionMarker.class, "net.minecraft.src.builders.TileConstructionMarker");
-
-        SchematicRegistry.INSTANCE.readConfiguration(BuildCraftCore.mainConfiguration);
-
-        if (BuildCraftCore.mainConfiguration.hasChanged()) {
-            BuildCraftCore.mainConfiguration.save();
-        }
-
-        MinecraftForge.EVENT_BUS.register(this);
-        FMLCommonHandler.instance().bus().register(this);
-
-        StatementManager.registerActionProvider(new BuildersActionProvider());
     }
 
     public static void loadRecipes() {
@@ -809,8 +829,12 @@ public class BuildCraftBuilders extends BuildCraftMod {
 
     @Mod.EventHandler
     public void whiteListAppliedEnergetics(FMLInitializationEvent event) {
-        FMLInterModComms
-                .sendMessage("appliedenergistics2", "whitelist-spatial", TileBlueprintLibrary.class.getCanonicalName());
+        if (BuildCraftCore.unmaintainedContent) {
+            FMLInterModComms.sendMessage(
+                    "appliedenergistics2",
+                    "whitelist-spatial",
+                    TileBlueprintLibrary.class.getCanonicalName());
+        }
     }
 
     @Mod.EventHandler
@@ -835,6 +859,9 @@ public class BuildCraftBuilders extends BuildCraftMod {
                 } else {
                     mapping.remap(BuildCraftCore.pathMarkerBlock);
                 }
+            } else if (UNMAINTAINED_NAMES.contains(mapping.name)) {
+                // Only missing when the unmaintained content is turned off
+                mapping.ignore();
             }
         }
     }

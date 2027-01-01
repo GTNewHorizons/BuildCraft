@@ -50,7 +50,6 @@ import buildcraft.factory.TileMiningWell;
 import buildcraft.factory.TilePump;
 import buildcraft.factory.TileRefinery;
 import buildcraft.factory.TileTank;
-import buildcraft.factory.schematics.SchematicAutoWorkbench;
 import buildcraft.factory.schematics.SchematicPump;
 import buildcraft.factory.schematics.SchematicRefinery;
 import buildcraft.factory.schematics.SchematicTileIgnoreState;
@@ -117,7 +116,7 @@ public class BuildCraftFactory extends BuildCraftMod {
         BuilderAPI.schematicRegistry
                 .registerSchematicBlock(miningWellBlock, SchematicRotateMeta.class, new int[] { 2, 5, 3, 4 }, true);
         BuilderAPI.schematicRegistry.registerSchematicBlock(floodGateBlock, SchematicTileIgnoreState.class);
-        BuilderAPI.schematicRegistry.registerSchematicBlock(autoWorkbenchBlock, SchematicAutoWorkbench.class);
+        BuilderAPI.schematicRegistry.registerSchematicBlock(autoWorkbenchBlock, SchematicTile.class);
         BuilderAPI.schematicRegistry.registerSchematicBlock(hopperBlock, SchematicTile.class);
         BuilderAPI.schematicRegistry.registerSchematicBlock(plainPipeBlock, SchematicFree.class);
 
@@ -376,18 +375,20 @@ public class BuildCraftFactory extends BuildCraftMod {
     public void remap(FMLMissingMappingsEvent event) {
         for (FMLMissingMappingsEvent.MissingMapping mapping : event.get()) {
             if (mapping.name.equals("BuildCraft|Factory:machineBlock")) {
-                if (Loader.isModLoaded("BuildCraft|Builders")) {
+                if (BuildCraftCore.unmaintainedContent && Loader.isModLoaded("BuildCraft|Builders")) {
                     if (mapping.type == GameRegistry.Type.BLOCK) {
                         mapping.remap(Block.getBlockFromName("BuildCraft|Builders:machineBlock"));
                     } else if (mapping.type == GameRegistry.Type.ITEM) {
                         mapping.remap(
                                 Item.getItemFromBlock(Block.getBlockFromName("BuildCraft|Builders:machineBlock")));
                     }
+                } else if (Loader.isModLoaded("BuildCraft|Builders")) {
+                    mapping.ignore();
                 } else {
                     mapping.warn();
                 }
             } else if (mapping.name.equals("BuildCraft|Factory:frameBlock")) {
-                if (Loader.isModLoaded("BuildCraft|Builders")) {
+                if (BuildCraftCore.unmaintainedContent && Loader.isModLoaded("BuildCraft|Builders")) {
                     if (mapping.type == GameRegistry.Type.BLOCK) {
                         mapping.remap(Block.getBlockFromName("BuildCraft|Builders:frameBlock"));
                     } else if (mapping.type == GameRegistry.Type.ITEM) {

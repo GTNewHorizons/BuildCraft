@@ -25,6 +25,7 @@ import buildcraft.api.statements.IStatement;
 import buildcraft.api.statements.IStatementParameter;
 import buildcraft.api.statements.StatementManager;
 import buildcraft.api.transport.IPipe;
+import buildcraft.api.transport.IPipeTile;
 import buildcraft.core.lib.gui.BuildCraftContainer;
 import buildcraft.core.lib.network.Packet;
 import buildcraft.core.lib.network.command.CommandWriter;
@@ -151,7 +152,8 @@ public class ContainerGateInterface extends BuildCraftContainer implements IComm
 
     @Override
     public boolean canInteractWith(EntityPlayer player) {
-        return gate != null;
+        IPipeTile tile = pipe.getTile();
+        return gate != null && player.getDistanceSq(tile.x() + 0.5D, tile.y() + 0.5D, tile.z() + 0.5D) <= 64.0D;
     }
 
     /**
