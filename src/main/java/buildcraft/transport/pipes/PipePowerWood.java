@@ -77,9 +77,12 @@ public class PipePowerWood extends Pipe<PipeTransportPower>
             if (!container.isPipeConnected(o)) {
                 powerSources[o.ordinal()] = false;
             } else {
-                TileEntity tile = container.getTile(o);
+                // For blocks which are not loaded, keep the old value.
+                if (container.getTileCache()[o.ordinal()].exists()) {
+                    powerSources[o.ordinal()] = transport.isPowerSource(container.getTile(o), o);
+                }
 
-                if (powerSources[o.ordinal()] = transport.isPowerSource(tile, o)) {
+                if (powerSources[o.ordinal()]) {
                     sources++;
                 }
             }
